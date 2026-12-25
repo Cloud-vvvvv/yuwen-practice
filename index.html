@@ -313,7 +313,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 <button class="btn small" onclick="startWrongFiltered()">按当前筛选重做</button>
 <button class="btn ghost small" onclick="exportWrong()">按当前筛选导出</button>
 </div>
-<p class="note" id="wrong-note">做错自动收录；重做时连对 2 次自动移出，错题本越刷越薄。记录在本次打开期间保留，导出文件可打印或长期保存。</p>
+<p class="note" id="wrong-note">做错自动收录；重做时连对 2 次自动移出，错题本越刷越薄。记录自动保存在本机，导出文件可打印或长期保存。</p>
 <div id="wrong-list"></div>
 </div>
 </section>
@@ -4068,6 +4068,9 @@ var BANK=[
 "use strict";
 var $=function(id){return document.getElementById(id)};
 var state={done:{},wrong:{},fav:{},flag:{},notes:{},reasons:{},streak:{}};
+try{var _sv=JSON.parse(localStorage.getItem("yw-state-v1")||"null");if(_sv&&_sv.done)state=_sv}catch(e){}
+function saveState(){try{localStorage.setItem("yw-state-v1",JSON.stringify(state))}catch(e){}}
+setInterval(saveState,3000);window.addEventListener("beforeunload",saveState);document.addEventListener("visibilitychange",function(){if(document.hidden)saveState()});
 /* 题库分段：0-295 原有，296-2046 上次扩充，2047-2156 真题难度冲刺，之后为用户导入 */
 var NEW_FROM=2157,NEW_TO=3610,HARD_FROM=2047,HARD_TO=2157;
 var quiz=null,timerId=null;
@@ -4306,7 +4309,7 @@ function renderWrong(){var sel=$("w-cat");
 if(sel.options.length===1)CATS.forEach(function(c,ci){var o=document.createElement("option");o.value=ci;o.textContent=c.n;sel.appendChild(o)});
 var fc=sel.value,fr=$("w-reason").value;
 var list=wrongFiltered();
-var wn=$("wrong-note");if(wn)wn.textContent="错题本共 "+Object.keys(state.wrong).length+" 题，当前筛选 "+list.length+" 题；重做与导出均按当前筛选。做错自动收录，连对 2 次自动移出。记录在本次打开期间保留，导出文件可打印或长期保存。";
+var wn=$("wrong-note");if(wn)wn.textContent="错题本共 "+Object.keys(state.wrong).length+" 题，当前筛选 "+list.length+" 题；重做与导出均按当前筛选。做错自动收录，连对 2 次自动移出。记录自动保存在本机，导出文件可打印或长期保存。";
 $("wrong-list").innerHTML=list.length?list.map(function(i){var q=BANK[i];
 return '<div class="listitem"><span class="tag">'+CATS[q[0]].n+'</span><span class="tag">'+q[7]+'</span>'+
 (state.reasons[i]?'<span class="tag hot">'+state.reasons[i]+'</span>':'')+
