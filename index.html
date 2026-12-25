@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="color-scheme" content="light dark">
-<link rel="icon" href="data:,">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231e7a4c'/%3E%3Ctext x='32' y='44' font-size='36' text-anchor='middle' fill='white' font-family='serif' font-weight='bold'%3E%E8%AF%AD%3C/text%3E%3C/svg%3E">
 <title>语文教师编刷题</title>
 <style>
 :root{
@@ -21,9 +21,9 @@
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);
 font-family:-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;
-padding-bottom:calc(76px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));}
+padding-bottom:calc(104px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));scroll-padding-bottom:110px}
 button{font:inherit;cursor:pointer;color:inherit}
-.wrap{max-width:860px;margin:0 auto;padding:16px 14px 8px}
+.wrap{max-width:860px;margin:0 auto;padding:16px 14px 28px}
 h1{font-family:"Songti SC","STSong","SimSun",serif;font-size:26px;margin:2px 0 4px;letter-spacing:.02em}
 .sub{color:var(--mut);font-size:13px;margin:0 0 14px;line-height:1.6}
 .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:12px;box-shadow:var(--shadow)}
@@ -134,7 +134,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 .typebtn.sel{border-color:var(--acc);background:var(--acc2)}
 .typebtn h3{margin:0 0 4px;font-size:16px}.typebtn p{margin:0;color:var(--mut);font-size:12.5px;line-height:1.55}
 .blank{display:inline-flex;align-items:center;gap:4px;margin:0 2px;vertical-align:middle}
-.blank input{width:110px;min-width:70px;padding:4px 8px;min-height:34px;border-radius:8px;text-align:center;font-weight:600}
+.blank input{width:150px;min-width:96px;max-width:78vw;padding:4px 8px;min-height:34px;border-radius:8px;text-align:center;font-weight:600}
 .blank.ok input{border-color:var(--good);background:var(--goodbg)}
 .blank.no input{border-color:var(--bad);background:var(--badbg)}
 .blank.mark{font-weight:800}.blank.ok.mark{color:var(--good)}.blank.no.mark{color:var(--bad)}
@@ -142,6 +142,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 .optexp{margin-top:10px;display:grid;gap:7px}
 .optexp div{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px 11px;font-size:14px;line-height:1.65}
 .stdans{white-space:pre-wrap;line-height:1.85;font-size:15.5px}
+.toast{position:fixed;left:50%;bottom:calc(88px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));transform:translateX(-50%);background:var(--ink);color:var(--bg);border:1px solid var(--line);padding:10px 16px;border-radius:99px;z-index:55;box-shadow:var(--shadow);max-width:86vw;font-size:14px;text-align:center;pointer-events:none}
 @media print{nav,.noprint{display:none}body{padding:0}}
 </style>
 </head>
@@ -282,6 +283,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 <div class="row" style="margin-top:16px">
 <button class="btn small" onclick="nextFill()">换一段</button>
 <button class="btn ghost small" onclick="revealFill()">看全部答案</button>
+<button class="btn ghost small" id="f-retry" onclick="retryFill()" style="display:none">遮住重填本段</button>
 <span class="note" id="f-msg"></span>
 </div>
 </div></section>
@@ -4180,7 +4182,7 @@ var locked=list.filter(function(i){return !isFree(i)});
 if(locked.length){list=list.filter(isFree);
 if(!list.length){openModal("这部分是付费题库","免费试刷版共 "+freeN()+" 题，这组题需要解锁全题库后才能刷。闲鱼首单 ¥9.9 一次买断（正式价 ¥19.9），3610 题全部开放。","去解锁",function(){show("buy")});return}
 setTimeout(function(){alert2("免费试刷版先刷这 "+list.length+" 题，其余 "+locked.length+" 题解锁后开放")},350)}
-quiz={list:list,idx:0,mode:mode,exam:!!examSecs,sel:{},checked:{},left:examSecs||0};
+quiz={list:list,idx:0,mode:mode,exam:!!examSecs,group:/10题组/.test(mode),settled:false,sel:{},checked:{},left:examSecs||0};
 show("quiz");document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")});
 clearInterval(timerId);
 if(examSecs){timerId=setInterval(function(){quiz.left--;
@@ -4189,32 +4191,33 @@ if(quiz.left<=0)submitExam()},1000);
 $("q-timer").textContent="剩余 "+Math.floor(quiz.left/60)+":"+String(quiz.left%60).padStart(2,"0")}
 else $("q-timer").textContent="";
 renderQ()}
-function alert2(m){var d=document.createElement("div");d.textContent=m;
-d.style.cssText="position:fixed;left:50%;top:18%;transform:translateX(-50%);background:var(--card);color:var(--ink);border:1px solid var(--line);padding:14px 18px;border-radius:12px;z-index:99;box-shadow:var(--shadow);max-width:86vw";
-document.body.appendChild(d);setTimeout(function(){d.remove()},2600)}
+function alert2(m){var old=document.querySelector(".toast");if(old)old.remove();
+var d=document.createElement("div");d.className="toast";d.textContent=m;
+document.body.appendChild(d);setTimeout(function(){d.remove()},2400)}
 function cur(){return quiz.list[quiz.idx]}
 function renderQ(){var i=cur(),q=BANK[i];
 $("q-mode").textContent=quiz.mode;$("q-cat").textContent=CATS[q[0]].n;
 $("q-meta").textContent=q[1]+" · "+q[2]+" · "+(q[3]==="m"?"多选（选全才算对）":q[3]==="j"?"判断":"单选")+" · 考点："+q[7];
 $("q-prev").disabled=quiz.idx<=0;$("q-next").disabled=quiz.idx>=quiz.list.length-1;
 $("q-pos").textContent=(quiz.idx+1)+" / "+quiz.list.length;
-$("q-prog").style.width=((quiz.idx+1)/quiz.list.length*100)+"%";
+var _doneN=quiz.list.filter(function(x){return quiz.exam||quiz.group&&!quiz.settled?(quiz.sel[x]||[]).length>0:quiz.checked[x]}).length;
+$("q-prog").style.width=(_doneN/quiz.list.length*100)+"%";
 $("q-stem").textContent=q[4];
 var sel=quiz.sel[i]||[],checked=quiz.checked[i];
 $("q-opts").innerHTML=q[5].map(function(o,oi){
 var cls="opt";if(sel.indexOf(oi)>=0)cls+=" sel";
 if(checked&&!quiz.exam){if(q[6].indexOf(oi)>=0)cls+=" right";else if(sel.indexOf(oi)>=0)cls+=" wrong"}
 return '<button class="'+cls+'" onclick="pick('+oi+')"><span class="k">'+"ABCD"[oi]+'</span><span>'+esc(o)+'</span></button>'}).join("");
-$("q-check").textContent=quiz.exam?"交卷":(checked?"已提交":"提交答案");
-$("q-check").disabled=!quiz.exam&&!!checked;
+$("q-check").textContent=quiz.exam?"交卷":quiz.group?(quiz.settled?"已整组结算":"整组结算（已答 "+quiz.list.filter(function(x){return (quiz.sel[x]||[]).length}).length+"/"+quiz.list.length+"）"):(checked?"已提交":"提交答案");
+$("q-check").disabled=quiz.group?quiz.settled:(!quiz.exam&&!!checked);
 $("q-fav").textContent=state.fav[i]?"★ 已收藏":"☆ 收藏";$("q-fav").className="iconbtn"+(state.fav[i]?" on":"");
 $("q-flag").className="iconbtn"+(state.flag[i]?" on":"");
 $("q-note").value=state.notes[i]||"";
 renderExplain();renderSheet()}
 function renderExplain(){var i=cur(),q=BANK[i],box=$("q-explain");
-if(quiz.exam||!quiz.checked[i]){box.innerHTML=quiz.exam?'<p class="note">考试模式：交卷后统一看解析。</p>':"";return}
+if(quiz.exam||!quiz.checked[i]){box.innerHTML=quiz.exam?'<p class="note">考试模式：交卷后统一看解析。</p>':quiz.group&&!quiz.settled?'<p class="note">10 题组整组结算：先答完全部 10 题，点「整组结算」统一判分看解析（已答 '+quiz.list.filter(function(x){return (quiz.sel[x]||[]).length}).length+'/'+quiz.list.length+'）。</p>':"";return}
 var ok=isRight(i),ans=q[6].map(function(x){return "ABCD"[x]}).join("");
-var h='<div class="explain '+(ok?"ok":"no")+'"><h4>'+(ok?"答对了":"答错了")+' · 正确答案 '+ans+'</h4>'+
+var h=(quiz.group&&quiz.settled?'<div class="explain ok"><h4>整组结算：答对 '+quiz.list.filter(function(x){return isRight(x)}).length+' / '+quiz.list.length+' 题</h4><div>用答题卡或上一题/下一题逐题看解析，错题已自动收进错题本。</div></div>':"")+'<div class="explain '+(ok?"ok":"no")+'"><h4>'+(ok?"答对了":"答错了")+' · 正确答案 '+ans+'</h4>'+
 '<div>'+esc(q[8])+'</div><div class="optexp"><b>选项逐项解析</b>'+
 q[5].map(function(o,oi){return '<div><b>'+"ABCD"[oi]+'. '+esc(o)+'</b><br>'+esc(optExplain(q,oi))+'</div>'}).join("")+
 '</div><div class="trap">易错提醒：'+esc(q[9])+'</div>';
@@ -4240,6 +4243,12 @@ else if(state.wrong[i]){state.streak[i]=(state.streak[i]||0)+1;
 if(state.streak[i]>=2){delete state.wrong[i];state.streak[i]=0;alert2("连对 2 次，这题已移出错题本")}}
 return ok}
 function check(){if(quiz.exam){submitExam();return}
+if(quiz.group){if(quiz.settled)return;
+var un=quiz.list.findIndex(function(x){return !(quiz.sel[x]||[]).length});
+if(un>=0){quiz.idx=un;renderQ();alert2("还有题没答，先答完这题再整组结算");return}
+quiz.settled=true;quiz.list.forEach(function(x){quiz.checked[x]=1;record(x)});
+var okN=quiz.list.filter(function(x){return isRight(x)}).length;
+renderQ();alert2("整组结算：答对 "+okN+" / "+quiz.list.length+" 题");return}
 var i=cur();if(!(quiz.sel[i]||[]).length){alert2("先选一个答案");return}
 quiz.checked[i]=1;record(i);renderQ()}
 function move(d){var n=quiz.idx+d;if(n<0||n>=quiz.list.length)return;quiz.idx=n;renderQ()}
@@ -4415,7 +4424,7 @@ shortState={ci:ci,pool:shuffle(p),pos:0,seen:{}};renderShort()}
 function renderShort(){var i=shortState.pool[shortState.pos%shortState.pool.length],q=SHORT[i];
 shortState.cur=i;shortState.seen[i]=1;
 $("s-cat").textContent=CATS[q[0]].n;$("s-point").textContent="考点："+q[3];
-$("s-pos").textContent="本章共 "+shortState.pool.length+" 道 · 已看 "+Object.keys(shortState.seen).length+" 道";
+$("s-pos").textContent=(unlocked?"":"免费试刷 · ")+"本范围共 "+shortState.pool.length+" 道 · 已看 "+Object.keys(shortState.seen).length+" 道";
 $("s-stem").textContent=q[1];$("s-input").value="";$("s-ans").innerHTML="";
 $("s-check").disabled=false;show("short");
 document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")})}
@@ -4428,10 +4437,10 @@ return '<button onclick="rateShort(this)">'+r+'</button>'}).join("")+'</div></di
 $("s-check").disabled=true}
 function rateShort(btn){btn.parentNode.querySelectorAll("button").forEach(function(b){b.classList.remove("sel")});
 btn.classList.add("sel");alert2("已自评："+btn.textContent)}
-function nextShort(){shortState.pos++;
-if(shortState.pos>=shortState.pool.length){shortState.pool=shuffle(shortState.pool);shortState.pos=0;
-alert2(unlocked?"本章简答已刷完一轮，重新随机":"免费试刷每章 1 道，解锁后本章 6 道全开")}
-renderShort()}
+function nextShort(){if(shortState.pos+1>=shortState.pool.length){
+if(!unlocked){openModal("免费简答已刷完","免费试刷每章开放 1 道简答，刚才已是本范围最后一道；解锁全题库后 66 道简答全部开放，可无限换题。","去解锁",function(){show("buy")});return}
+shortState.pool=shuffle(shortState.pool);shortState.pos=0;alert2("本范围简答已刷完一轮，重新随机");renderShort();return}
+shortState.pos++;renderShort()}
 /* 填空：随机自然段挖空，单空即时判 */
 function fillPool(ci){return FILL.map(function(q,i){return i}).filter(function(i){
 return (ci===""||FILL[i][0]==ci)&&(unlocked||i%4===0)})}
@@ -4447,15 +4456,18 @@ var h="";
 for(var n=0;n<parts.length;n++){
 if(n%2===0)h+=esc(parts[n]);
 else{var alts=parts[n].split("|");var bi=fillState.blanks.length;
-fillState.blanks.push({alts:alts,done:false,ok:false});
-h+='<span class="blank" id="blank-'+bi+'"><input type="text" autocomplete="off" placeholder="空'+(bi+1)+'" '+
+fillState.blanks.push({alts:alts,done:false,ok:false,revealed:false});
+h+='<span class="blank" id="blank-'+bi+'"><input type="text" autocomplete="off" style="width:'+Math.min(320,Math.max(150,alts[0].length*24+36))+'px" placeholder="空'+(bi+1)+'" '+
 'onchange="checkBlank('+bi+',this)" onkeydown="if(event.key===\'Enter\'){this.blur()}">' +
 '<span class="mark"></span></span>'}}
 $("f-para").innerHTML=h;updateFillScore();show("fill");
 document.querySelectorAll("nav button").forEach(function(b){b.classList.remove("on")})}
 function updateFillScore(){var ok=fillState.blanks.filter(function(b){return b.ok}).length;
-$("f-score").textContent="已对 "+ok+" / "+fillState.blanks.length+" 空";
-if(ok===fillState.blanks.length&&ok>0)$("f-msg").textContent="全对！点「换一段」继续。"}
+var rv=fillState.blanks.filter(function(b){return b.revealed}).length;
+var dn=fillState.blanks.filter(function(b){return b.done}).length;
+$("f-score").textContent="已对 "+ok+" / "+fillState.blanks.length+" 空"+(rv?"（看答案 "+rv+" 空，不计对）":"");
+var rb=$("f-retry");if(rb)rb.style.display=rv?"":"none";
+if(dn===fillState.blanks.length&&dn>0)$("f-msg").textContent=rv?("本段完成：自己答对 "+ok+" 空，看答案 "+rv+" 空。点「遮住重填本段」再练一遍，或换一段。"):"全对！点「换一段」继续。"}
 function checkBlank(bi,input){var b=fillState.blanks[bi];if(b.done)return;
 var v=normAns(input.value);if(!v)return;
 var ok=b.alts.some(function(a){return normAns(a)===v});
@@ -4466,13 +4478,14 @@ if(ok){b.done=true;b.ok=true;input.disabled=true}
 updateFillScore()}
 function revealFill(){fillState.blanks.forEach(function(b,bi){if(b.done)return;
 var wrap=$("blank-"+bi),input=wrap.querySelector("input");
-input.value=b.alts[0];input.disabled=true;b.done=true;
+input.value=b.alts[0];input.disabled=true;b.done=true;b.revealed=true;
 wrap.classList.remove("no");wrap.querySelector(".mark").textContent="答"});
 $("f-msg").textContent="已显示全部答案，遮住重填一遍才算记住。";updateFillScore()}
-function nextFill(){fillState.pos++;
-if(fillState.pos>=fillState.pool.length){fillState.pool=shuffle(fillState.pool);fillState.pos=0;
-alert2(unlocked?"本章填空已刷完一轮，重新随机":"免费试刷每章 1 段，解锁后本章 4 段全开")}
-renderFill()}
+function nextFill(){if(fillState.pos+1>=fillState.pool.length){
+if(!unlocked){openModal("免费填空已刷完","免费试刷每章开放 1 段填空，刚才已是本范围最后一段；解锁全题库后 44 段填空全部开放，可无限换段。","去解锁",function(){show("buy")});return}
+fillState.pool=shuffle(fillState.pool);fillState.pos=0;alert2("本范围填空已刷完一轮，重新随机");renderFill();return}
+fillState.pos++;renderFill()}
+function retryFill(){renderFill();alert2("已清空本段，遮住答案重填一遍")}
 typeCatOptions();typeNote();
 
 renderHome();
