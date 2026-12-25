@@ -397,7 +397,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 <div><b>4</b>输入激活码<br>全题库立即解锁</div>
 </div>
 <div class="row" style="margin-top:16px">
-<input type="text" id="act-code" placeholder="输入激活码，如 YWA-XXXX-XXXX" autocomplete="off">
+<input type="text" id="act-code" placeholder="输入激活码，如 YWA-XXXX-XXXX" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false">
 <button class="btn" onclick="activate()">解锁全题库</button>
 </div>
 <p class="note" id="act-msg" style="margin:8px 0 0"></p>
@@ -414,7 +414,7 @@ details.faq p{color:var(--mut);font-size:13.5px;line-height:1.75;margin:8px 0 2p
 <details class="faq"><summary>链接打不开、激活码输不进去怎么办？</summary><p>先检查激活码有没有输错，注意区分 0/O、1/I，并确认选的版本和你的手机系统一致。还不行就凭订单号在闲鱼联系卖家，免费补发；链接失效且无法解决的，可协商退款。</p></details>
 <details class="faq"><summary>苹果版为什么不是 App Store 里的 App？</summary><p>上架 App Store 和发送可直接安装的 IPA 都需要苹果开发者账号（每年 99 美元），目前尚未开通，所以 iOS 版以 Safari「添加到主屏幕」的形式交付：桌面有图标、点开全屏使用，刷题功能与安卓版完全一致。购买前请确认能接受这种形式。</p></details>
 <details class="faq"><summary>题目是真题吗？能保证上岸吗？</summary><p>不是真题原文。题目按 2022 版课标与近年教招、教资、事业单位 D 类大纲方向仿真改编，其中 110 道按真题题型与难度设置干扰项。刷题能帮你查漏补缺，但任何人都不能保证考试结果，请理性购买。</p></details>
-<details class="faq"><summary>激活码丢了、换手机了怎么办？</summary><p>凭购买订单号联系卖家补发。激活状态保存在当前打开的页面里，重新打开页面时再输入一次激活码即可解锁，建议把激活码截图保存。</p></details>
+<details class="faq"><summary>激活码丢了、换手机了怎么办？</summary><p>凭购买订单号联系卖家补发。解锁状态保存在当前浏览器里，刷新、重开不用再输。但换浏览器、清缓存、或从微信/小红书里打开换到 Safari/Chrome 打开，保存位置不同，要在新打开方式里再输一次激活码。建议把激活码截图保存。</p></details>
 <details class="faq"><summary>刷题记录会保存吗？</summary><p>错题、收藏、笔记在本次打开期间保留；关闭前可用错题本 / 收藏的「导出」存成文件打印或长期保存。自导入的题同样可导出。</p></details>
 <details class="faq"><summary>可以退款吗？</summary><p>虚拟商品一经发送激活码，原则上不支持无理由退款；如激活码无法使用且卖家无法解决，可协商退款。具体以购买平台（闲鱼等）的规则为准，下单前请先免费试刷确认适合自己。</p></details>
 </div>
@@ -4094,21 +4094,33 @@ return 4294967296*(2097151&h2)+(h1>>>0)}
 var CODE_HASHES={1122931213478548:1,7157463416328696:1,6813183728912094:1,7811917539404129:1,6772055890219648:1,6521767422238933:1,2480876218299077:1,246354469699530:1,6502567168026406:1,7124395252551208:1,714597788131348:1,2370524518900665:1,5062012555633172:1,4834586791844233:1,8950063767109622:1,4857845913422899:1,5910086232987912:1,6209244593471572:1,3990297306124728:1,4571280989884587:1,6045336546536138:1,7335109141715408:1,1939243380609266:1,8427862113394305:1,4246876188422935:1,3568066816562465:1,7772145706760029:1,8843995658789017:1,766667267754575:1,6209668785450306:1,6430611309626860:1,5875157938129397:1,3841255982859766:1,4850160482821140:1,6881380240061248:1,6475458725687004:1,1920120740005280:1,580953966817788:1,3758287964664778:1,604241446456731:1,4523290217968611:1,6291755917620068:1,7817034065514154:1,1750246735041296:1,2032248429289869:1,6063307555982732:1,5427788354432859:1,6209074795289240:1,3362660116716469:1,4097300925437787:1,5908456214292755:1,6817126973433236:1,6481771040111664:1,5314838664723601:1,5946666722667755:1,2709093371719490:1,6235246560201216:1,2275248018416944:1,4391931631365285:1,4498398896633822:1,5671010704596772:1,1682604477859553:1,5671975131822372:1,6895149638305218:1,768102514356652:1,3596755443123211:1,2200127184085008:1,1944789325878323:1,5525773587388217:1,3153377262609688:1,1296825202045489:1,5055490512023625:1,4717218202885220:1,7804356400766022:1,6890139713586338:1,2860897363428982:1,5730469315550524:1,6273637816022882:1,8129321729342079:1,1327210678722941:1,1867999744509823:1,672073306958607:1,134632197883177:1,5857187374384787:1,215217341093746:1,174414769512646:1,7427254538838006:1,711426050832509:1,995814338327363:1,401592095858456:1};
 function devicePlat(){var ua=navigator.userAgent;
 if(/iPhone|iPad|iPod/i.test(ua))return "ios";
-if(/Android/i.test(ua))return "android";return "desktop"}
-function validCode(code){code=code.trim().toUpperCase();
-var m=/^(YWA|YWI|YWB)-[A-Z2-9]{4}-[A-Z2-9]{4}$/.exec(code);if(!m)return false;
+if(/Macintosh/i.test(ua)&&navigator.maxTouchPoints>1)return "ios";
+if(/Android|HarmonyOS/i.test(ua))return "android";return "desktop"}
+function normCode(code){code=String(code||"");
+code=code.replace(/[\uFF01-\uFF5E]/g,function(c){return String.fromCharCode(c.charCodeAt(0)-0xFEE0)});
+code=code.replace(/[\s\u3000\u200B-\u200D\uFEFF]/g,"").toUpperCase();
+code=code.replace(/[\u2010-\u2015\u2212_]/g,"-");
+var bare=code.replace(/-/g,"");
+if(/^(YWA|YWI|YWB)[A-Z2-9]{8}$/.test(bare))code=bare.slice(0,3)+"-"+bare.slice(3,7)+"-"+bare.slice(7);
+return code}
+function validCode(code){code=normCode(code);
+var m=/^(YWA|YWI|YWB)-[A-Z2-9]{4}-[A-Z2-9]{4}$/.exec(code);if(!m)return "format";
 if(!CODE_HASHES[cyrb53(code)])return false;
 var dev=devicePlat();
 if(m[1]==="YWA"&&dev==="ios")return "plat";
 if(m[1]==="YWI"&&dev==="android")return "plat";
-return true}
+return code}
+try{var _uc=JSON.parse(localStorage.getItem("yw-unlock-v1")||"null");
+if(_uc&&CODE_HASHES[_uc.h])unlocked=true}catch(e){}
 function refreshVer(){var b=$("ver-badge");if(b)b.textContent=unlocked?"全题库已解锁 · 3808 题":"免费试刷版 · "+freeN()+" 题免费刷";
 var hu=$("hero-unlock");if(hu)hu.textContent=unlocked?"已解锁，开始刷全题库":"首单 ¥9.9 解锁全题库";
 var bs=$("buy-state");if(bs)bs.textContent=unlocked?"已解锁全题库：3808 题全部开放，祝刷题顺利，一战上岸。":"当前为免费试刷版：11 个板块各可免费刷 "+FREE_PER_CAT+" 题（共 "+freeN()+" 题），解析、错题本、收藏照常可用。闲鱼首单价 ¥9.9 解锁全题库 3808 题，后续恢复正式价 ¥19.9。"}
 function activate(){var v=$("act-code").value;var r=validCode(v);
-if(r==="plat"){$("act-msg").textContent="这个激活码绑定的系统与当前设备不一致：安卓单端码请在安卓设备解锁，iOS 单端码请在苹果设备解锁，双端码两边都能用。";return}
-if(r){unlocked=true;$("act-msg").textContent="解锁成功！3808 题全部开放。";refreshVer();renderHome();alert2("解锁成功，全题库已开放")}
-else $("act-msg").textContent="激活码不对，检查一下有没有输错（注意区分 0/O、1/I），或凭订单号联系卖家补发。"}
+if(r==="plat"){$("act-msg").textContent="码是对的，但绑定的系统和这台设备不一致：安卓码只能在安卓手机解锁，iOS 码只能在苹果手机解锁，双端码两边都能用。拍错版本联系卖家换码。";return}
+if(r==="format"){$("act-msg").textContent="格式不对：激活码长这样 YWA-XXXX-XXXX（安卓 YWA 开头、苹果 YWI 开头、双端 YWB 开头），整段复制粘贴最稳，别漏字符。";return}
+if(r){unlocked=true;try{localStorage.setItem("yw-unlock-v1",JSON.stringify({h:cyrb53(r),p:r.slice(0,3)}))}catch(e){}
+$("act-code").value=r;$("act-msg").textContent="解锁成功！3808 题全部开放，刷新或重开页面不用再输。";refreshVer();renderHome();alert2("解锁成功，全题库已开放")}
+else $("act-msg").textContent="激活码不对，检查有没有输错一位（码里没有 0、1、O、I 这几个字符），或凭订单号联系卖家补发。"}
 function heroCta(){if(unlocked)startAll();else show("buy")}
 function pickPlat(p){platChoice=p;$("plat-android").classList.toggle("sel",p==="安卓版");
 $("plat-ios").classList.toggle("sel",p!=="安卓版");alert2("已选："+p)}
