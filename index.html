@@ -4079,6 +4079,11 @@ var quiz=null,timerId=null;
 /* 购买链接 */
 var PAY_LINK=""; /* 中性版：不跳转外部平台 */
 var CONTACT="回到你购买的平台拍下商品，拍后私信卖家并备注安卓或iOS";
+/* 分渠道：?from=xhs 小红书 / ?from=xy 闲鱼 / 无参数中性；记住渠道，刷新不丢 */
+try{var _from=new URLSearchParams(location.search).get("from");
+if(_from==="xhs"||_from==="xy")localStorage.setItem("yw-from",_from);else _from=localStorage.getItem("yw-from");
+if(_from==="xy"){PAY_LINK="https://m.tb.cn/h.jxaQncf?tk=aQc96pXfiJM"}
+else if(_from==="xhs"){CONTACT="回到小红书拍下商品，拍后私信卖家并备注安卓或iOS"}}catch(e){}
 var unlocked=false, platChoice="安卓版";
 var FREE_PER_CAT=10, freeSet={};
 (function(){for(var c=0;c<11;c++){var idx=[];BANK.forEach(function(q,i){if(q[0]===c)idx.push(i)});
